@@ -1,0 +1,23 @@
+{
+  "development": {
+    "username": "unicafe_user",
+    "password": "unicafe123",
+    "database": "unicafe_db",
+    "host": "127.0.0.1",
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": "unicafe_user",
+    "password": "unicafe123",
+    "database": "unicafe_db_test",
+    "host": "127.0.0.1",
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": "unicafe_user",
+    "password": "unicafe123",
+    "database": "unicafe_db_prod",
+    "host": "127.0.0.1",
+    "dialect": "mysql"
+  }
+}
