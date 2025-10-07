@@ -2,7 +2,6 @@ const { Usuario } = require("../../models");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-// clave secreta para firmar tokens 
 const SECRET_KEY = process.env.JWT_SECRET || "unicafe_secret";
 
 module.exports = {
@@ -11,14 +10,13 @@ module.exports = {
     try {
       const { nombre, email, password, rol } = req.body;
 
-      // encriptar contraseña
       const hashedPassword = await bcrypt.hash(password, 10);
 
       const usuario = await Usuario.create({
         nombre,
         email,
         password: hashedPassword,
-        rol
+        rol: rol || "cliente"
       });
 
       res.status(201).json({ mensaje: "Usuario registrado", usuario });
@@ -38,14 +36,40 @@ module.exports = {
       const valido = await bcrypt.compare(password, usuario.password);
       if (!valido) return res.status(401).json({ error: "Credenciales inválidas" });
 
-      // generar token JWT
       const token = jwt.sign(
         { id: usuario.id, rol: usuario.rol },
         SECRET_KEY,
-        { expiresIn: "2h" }
+        { expiresIn: "1d" }
       );
 
       res.json({ mensaje: "Login exitoso", token });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  // Listar usuarios
+  async listar(req, res) {
+    try {
+      const usuarios = await Usuario.findAll();
+      res.json(usuarios);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  // Eliminar usuario por ID
+  async eliminar(req, res) {
+    try {
+      const { id } = req.params;
+      const usuario = await Usuario.findByPk(id);
+
+      if (!usuario) {
+        return res.status(404).json({ error: "Usuario no encontrado" });
+      }
+
+      await usuario.destroy();
+      res.json({ mensaje: "Usuario eliminado correctamente" });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
